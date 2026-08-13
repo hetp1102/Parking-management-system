@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Smart Parking | Book a Slot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="navbar">
+  <div class="brand"><div class="logo-dot">🅿️</div> SmartPark</div>
+  <nav>
+    <a href="index.html" class="active">Book a Slot</a>
+    <a href="staff.html">Staff</a>
+    <a href="admin.html">Admin</a>
+  </nav>
+</div>
+
+<div class="page">
+  <div class="hero">
+    <span class="badge">Live Availability</span>
+    <h1>Reserve your parking slot in seconds</h1>
+    <p>Pick a date and time, confirm your details, and get an instant QR pass for hassle-free entry.</p>
+  </div>
+
+  <div class="grid-2">
+    <!-- Booking Form -->
+    <div class="card">
+      <div class="section-title"><h3>Booking Details</h3></div>
+      <div id="formAlert"></div>
+
+      <form id="bookingForm">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="name" placeholder="e.g. Riya Sharma" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" id="phone" placeholder="98765 43210" required />
+          </div>
+          <div class="form-group">
+            <label>Vehicle Number</label>
+            <input type="text" id="vehicleNumber" placeholder="GJ01 AB 1234" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Preferred Date</label>
+            <input type="date" id="date" required />
+          </div>
+          <div class="form-group">
+            <label>Preferred Time</label>
+            <input type="time" id="time" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Duration (hours)</label>
+          <input type="number" id="duration" min="1" max="24" value="1" />
+        </div>
+
+        <div class="form-group" id="availabilityNote" style="font-size:0.85rem;color:var(--text-muted);"></div>
+
+        <button type="submit" class="btn btn-primary" id="submitBtn">Book Parking Slot</button>
+      </form>
+    </div>
+
+    <!-- Result / QR -->
+    <div class="card" id="resultCard">
+      <div class="section-title"><h3>Your Pass</h3></div>
+      <div class="empty-state" id="emptyState">
+        🎫<br/><br/>
+        Once you book a slot, your unique booking ID and entry QR code will appear here.
+      </div>
+      <div id="qrContent" style="display:none;">
+        <div class="qr-panel">
+          <div class="booking-id" id="bookingCode"></div>
+          <img id="qrImage" src="" alt="Entry QR Code" />
+        </div>
+        <div class="detail-row"><span>Name</span><span id="rName"></span></div>
+        <div class="detail-row"><span>Vehicle</span><span id="rVehicle"></span></div>
+        <div class="detail-row"><span>Date</span><span id="rDate"></span></div>
+        <div class="detail-row"><span>Time</span><span id="rTime"></span></div>
+        <div class="detail-row"><span>Duration</span><span id="rDuration"></span></div>
+        <button class="btn btn-outline btn-sm" style="width:100%;margin-top:16px;" id="downloadBtn">Download QR Code</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/user.js"></script>
+</body>
+</html>

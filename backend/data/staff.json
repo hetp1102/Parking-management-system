@@ -1,0 +1,16 @@
+[
+  {
+    "id": "staff-001",
+    "name": "Default Staff",
+    "username": "staff",
+    "password": "staff123",
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "staff-33c9e1a3",
+    "name": "patel",
+    "username": "Het",
+    "password": "12345",
+    "createdAt": "2026-08-13T07:37:40.822Z"
+  }
+]

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Smart Parking | Admin Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="navbar">
+  <div class="brand"><div class="logo-dot">🅿️</div> SmartPark</div>
+  <nav>
+    <a href="index.html">Book a Slot</a>
+    <a href="staff.html">Staff</a>
+    <a href="admin.html" class="active">Admin</a>
+  </nav>
+</div>
+
+<div class="page">
+
+  <!-- LOGIN -->
+  <div id="loginView" class="login-wrap card">
+    <h2>Admin Login</h2>
+    <p class="sub">Manage bookings, staff and slot capacity</p>
+    <div id="loginAlert"></div>
+    <form id="loginForm">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="username" required />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="password" required />
+      </div>
+      <button class="btn btn-primary" type="submit">Login</button>
+    </form>
+    <p class="hint">Default: admin / admin123</p>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashboardView" style="display:none;">
+    <div class="hero" style="text-align:left;margin-bottom:24px;">
+      <span class="badge">Admin Panel</span>
+      <h1 style="font-size:1.9rem;">Parking Management Dashboard</h1>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-value" id="statTotal">-</div><div class="stat-label">Total Slots</div></div>
+      <div class="stat-card"><div class="stat-value" id="statToday">-</div><div class="stat-label">Today's Bookings</div></div>
+      <div class="stat-card"><div class="stat-value" id="statChecked">-</div><div class="stat-label">Checked In</div></div>
+      <div class="stat-card"><div class="stat-value" id="statCancelled">-</div><div class="stat-label">Cancelled</div></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="bookings">Bookings</button>
+      <button class="tab-btn" data-tab="staff">Staff Management</button>
+      <button class="tab-btn" data-tab="settings">Settings</button>
+    </div>
+
+    <!-- BOOKINGS TAB -->
+    <div class="tab-panel active" id="tab-bookings">
+      <div class="card">
+        <div class="section-title">
+          <h3>All Bookings</h3>
+          <button class="btn btn-outline btn-sm" id="refreshBookings">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Code</th><th>Name</th><th>Vehicle</th><th>Date</th><th>Time</th>
+                <th>Status</th><th>Entry Time</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="bookingsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- STAFF TAB -->
+    <div class="tab-panel" id="tab-staff">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-title"><h3>Staff Accounts</h3></div>
+          <div id="staffList"></div>
+        </div>
+        <div class="card">
+          <div class="section-title"><h3>Add Staff</h3></div>
+          <div id="staffAlert"></div>
+          <form id="staffForm">
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" id="staffName" required />
+            </div>
+            <div class="form-group">
+              <label>Username</label>
+              <input type="text" id="staffUsername" required />
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <input type="password" id="staffPassword" required />
+            </div>
+            <button class="btn btn-primary" type="submit">Add Staff Member</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS TAB -->
+    <div class="tab-panel" id="tab-settings">
+      <div class="card" style="max-width:420px;">
+        <div class="section-title"><h3>Parking Capacity</h3></div>
+        <div id="settingsAlert"></div>
+        <form id="settingsForm">
+          <div class="form-group">
+            <label>Total Slots per Time-Window</label>
+            <input type="number" id="totalSlots" min="1" required />
+          </div>
+          <button class="btn btn-primary" type="submit">Save Settings</button>
+        </form>
+        <button class="btn btn-outline btn-sm" id="logoutBtn" style="width:100%;margin-top:20px;">Logout</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="js/admin.js"></script>
+</body>
+</html>
