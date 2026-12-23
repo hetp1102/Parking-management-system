@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartPark Staff</title>
+<style>
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(circle at 0 0,#1b2350,#0b1022 60%);color:#eef0ff;line-height:1.5;min-height:100vh;color-scheme:dark}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 5vw;border-bottom:1px solid #222b4d;background:#0c1122}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.3rem}
+.logo i{font-style:normal;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#5b45e6,#09b6c6)}
+main{max-width:1100px;margin:auto;padding:30px 16px 60px}
+.intro{text-align:center;margin-bottom:28px}h1{font-size:clamp(1.7rem,5vw,2.8rem);line-height:1.2}
+.muted{color:#a0a9d0}.badge{display:inline-block;border:1px solid #4a43a8;background:#1f2250;border-radius:99px;padding:3px 16px;font-size:.8rem;font-weight:700;text-transform:uppercase;margin-bottom:10px}
+.card{background:#161e3d;border:1px solid #2b355f;border-radius:20px;padding:22px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+input,button{font:inherit;font-size:16px;border-radius:12px;border:1px solid #2b355f;background:#111834;color:#eef0ff;padding:11px 16px}
+input{width:100%;margin-bottom:12px;min-width:0}button{cursor:pointer;font-weight:600}
+button.primary,button[aria-pressed=true]{border:0;background:linear-gradient(110deg,#5b45e6,#4633d6 50%,#09b6c6)}
+.row{display:flex;gap:10px;margin-top:12px}.row>*{flex:1}.row input{margin:0}.row button{flex:1}
+.view{position:relative;aspect-ratio:1;background:#080c1b;border-radius:16px;overflow:hidden;display:grid;place-items:center}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}video.mirror{transform:scaleX(-1)}
+.frame{position:absolute;inset:18%;pointer-events:none;--c:linear-gradient(#fff,#fff);background:var(--c) 0 0/48px 6px,var(--c) 0 0/6px 48px,var(--c) 100% 0/48px 6px,var(--c) 100% 0/6px 48px,var(--c) 0 100%/48px 6px,var(--c) 0 100%/6px 48px,var(--c) 100% 100%/48px 6px,var(--c) 100% 100%/6px 48px;background-repeat:no-repeat}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+#result{border-radius:14px;padding:22px;text-align:center;border:1px solid #2b355f}
+#result.ok{border-color:#3ccf91;background:#10342f}#result.bad{border-color:#ff6b81;background:#3a1830}#result.warn{border-color:#ffc14d;background:#3b2d17}
+#result h3{font-size:1.4rem}.fine{font-size:2.4rem;font-weight:800;color:#ffc14d}
+#result button{margin-top:14px;width:100%}
+h4{margin:26px 0 8px;color:#a0a9d0;text-transform:uppercase;font-size:.85rem}
+li{list-style:none;padding:9px 0;border-bottom:1px solid #2b355f;font-size:.9rem}ul{padding:0}
+.err{color:#ff8b9c;font-size:.9rem;margin-top:8px}
+#loginForm{max-width:380px;margin:40px auto}
+@media(max-width:800px){.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="logo"><i>P</i>SmartPark</div><b>Staff</b></header>
+<main>
+  <form class="card" id="loginForm">
+    <h2>Staff Login</h2><br>
+    <input id="staffName" placeholder="Your name" required>
+    <input id="pin" type="password" inputmode="numeric" placeholder="Staff PIN (demo: 1234)" required>
+    <button class="primary" style="width:100%">Log in</button>
+    <p class="err" id="loginErr" role="alert"></p>
+  </form>
+
+  <div id="desk" hidden>
+    <div class="intro">
+      <div class="badge" id="who"></div>
+      <h1>Scan Entry QR Code</h1>
+      <p class="muted">First scan lets the vehicle in. The second scan lets it out.</p>
+    </div>
+    <div class="cols">
+      <div class="card">
+        <div class="view"><span class="muted" id="camMsg">Camera is off</span><video id="video" playsinline muted></video><div class="frame"></div></div>
+        <div class="row"><button id="rear">Rear camera</button><button id="front">Front camera</button><button id="stop">Stop</button></div>
+        <p class="err" id="camErr" role="alert"></p>
+        <p class="muted" style="margin-top:12px;font-size:.9rem">Or scan a photo of the QR:</p>
+        <input type="file" id="photo" accept="image/*" style="margin-top:6px">
+      </div>
+      <div class="card">
+        <div class="head"><h2>Verification Result</h2><button id="logout">Logout</button></div>
+        <div id="result" aria-live="assertive"></div>
+        <h4>Vehicles inside (<span id="count">0</span>)</h4><ul id="inside"></ul>
+        <h4>Recent scans</h4><ul id="recent"></ul>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script>
+// ---------- Settings you can change ----------
+const STAFF_PIN = '1234';
+const FINE_PER_HOUR = 50;   // rupees, charged for every started extra hour
+const GRACE_MIN = 0;        // free extra minutes before a fine applies
+const EARLY_MIN = 30;       // how early a vehicle may enter
+const MIN_GAP_SEC = 60;     // blocks an accidental double scan
+const HOUR_MS = 3600000;    // set to 60000 to test fines (1 "hour" = 1 minute)
+
+const $ = id => document.getElementById(id);
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const time = t => new Date(t).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+
+let staff = load('sp_staff', null), stream = null, busy = false, camRequest = 0;
+const canvas = document.createElement('canvas');
+const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+// ---------- Login ----------
+function showDesk() {
+  $('loginForm').hidden = !!staff; $('desk').hidden = !staff;
+  if (staff) { $('who').textContent = 'Logged in as ' + staff; ready(); lists(); }
+}
+$('loginForm').onsubmit = e => {
+  e.preventDefault();
+  if ($('pin').value !== STAFF_PIN) return $('loginErr').textContent = 'Wrong PIN.';
+  staff = $('staffName').value.trim(); save('sp_staff', staff);
+  $('loginForm').reset(); $('loginErr').textContent = ''; showDesk();
+};
+$('logout').onclick = () => { stopCamera(); staff = null; save('sp_staff', null); showDesk(); };
+
+// ---------- Camera ----------
+async function startCamera(facing) {
+  stopCamera(); $('camErr').textContent = '';
+  const request = camRequest;
+  if (!window.jsQR) return $('camErr').textContent = 'QR reader did not load. Check your internet.';
+  if (!navigator.mediaDevices) return $('camErr').textContent = 'Camera needs https or localhost.';
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing } } });
+    if (request !== camRequest) return s.getTracks().forEach(t => t.stop());
+    stream = s;
+    $('video').srcObject = s; $('video').classList.toggle('mirror', facing === 'user');
+    await $('video').play();
+    $('camMsg').hidden = true;
+    $('rear').setAttribute('aria-pressed', facing === 'environment');
+    $('front').setAttribute('aria-pressed', facing === 'user');
+    requestAnimationFrame(tick);
+  } catch (err) {
+    $('camErr').textContent = 'Could not open camera: allow camera permission and try again.';
+  }
+}
+function stopCamera() {
+  camRequest++;
+  stream?.getTracks().forEach(t => t.stop()); stream = null;
+  $('video').srcObject = null; $('camMsg').hidden = false;
+  $('rear').removeAttribute('aria-pressed'); $('front').removeAttribute('aria-pressed');
+}
+function decode(source, w, h) {
+  canvas.width = w; canvas.height = h; ctx.drawImage(source, 0, 0, w, h);
+  return jsQR(ctx.getImageData(0, 0, w, h).data, w, h)?.data;
+}
+function tick() {
+  if (!stream) return;
+  const v = $('video');
+  if (!busy && v.videoWidth) { const text = decode(v, v.videoWidth, v.videoHeight); if (text) handle(text); }
+  requestAnimationFrame(tick);
+}
+$('rear').onclick = () => startCamera('environment');
+$('front').onclick = () => startCamera('user');
+$('stop').onclick = stopCamera;
+$('photo').onchange = e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file || busy) return;
+  if (!window.jsQR) return $('camErr').textContent = 'QR reader did not load. Check your internet.';
+  const img = new Image();
+  img.onload = () => {
+    const k = Math.min(1, 1000 / Math.max(img.width, img.height));
+    const text = decode(img, img.width * k, img.height * k);
+    URL.revokeObjectURL(img.src);
+    text ? handle(text) : show('bad', 'No QR found', 'Try a clearer photo.');
+  };
+  img.src = URL.createObjectURL(file);
+};
+
+// ---------- Entry, exit and fine ----------
+function show(type, title, html, button = 'Scan next', action = ready) {
+  busy = true;   // pause scanning until staff presses the button
+  $('result').className = type;
+  $('result').innerHTML = `<h3>${title}</h3><div>${html}</div><button class="primary">${button}</button>`;
+  $('result').querySelector('button').onclick = action;
+}
+function ready() {
+  busy = false; $('result').className = '';
+  $('result').innerHTML = '<p class="muted">Awaiting scan...</p>';
+}
+// Cancel/reschedule is visible only if booking and staff pages share this browser
+function savedBooking(id) {
+  return Object.keys(localStorage).filter(k => k.startsWith('sp_bookings_'))
+    .flatMap(k => load(k, [])).find(b => b.id === id);
+}
+function handle(text) {
+  const m = text.match(/^SMARTPARK\|(SP-[A-Z0-9]+)\|([A-Z0-9]+)\|(\d{4}-\d\d-\d\d) (\d\d:\d\d)\|(\d+)h$/);
+  if (!m) return show('bad', 'Invalid QR', 'This is not a SmartPark pass.');
+  const [, id, vehicle, date, at, hrs] = m;
+  const gate = load('sp_gate', {}), rec = gate[id], now = Date.now();
+  const info = `<b>${vehicle}</b><br>${id}<br>`;
+
+  if (!rec) {   // FIRST SCAN: entry
+    const saved = savedBooking(id);
+    if (saved?.cancelled) return show('bad', 'Entry denied', info + 'This booking was cancelled.');
+    if (saved && (saved.date !== date || saved.time !== at || saved.hours !== +hrs))
+      return show('bad', 'Old pass', info + 'This booking was rescheduled. Ask for the new QR.');
+    const start = new Date(`${date}T${at}`).getTime();
+    if (now < start - EARLY_MIN * 60000) return show('bad', 'Too early', info + 'Booked for ' + time(start));
+    if (now > start + hrs * HOUR_MS) return show('bad', 'Pass expired', info + 'Booked for ' + time(start));
+    gate[id] = { id, vehicle, hours: +hrs, in: now };
+    save('sp_gate', gate); lists();
+    return show('ok', 'Entry granted', info + `Booked: ${hrs} hr<br>Leave by ${time(now + hrs * HOUR_MS)}`);
+  }
+
+  if (rec.out) return show('bad', 'Pass already used', info + 'Exited at ' + time(rec.out));
+  if (now - rec.in < MIN_GAP_SEC * 1000) return show('warn', 'Already inside', info + 'Entry was just recorded. Scan again later to exit.');
+
+  // SECOND SCAN: exit
+  const over = now - rec.in - rec.hours * HOUR_MS;
+  const fine = over > GRACE_MIN * 60000 ? Math.ceil(over / HOUR_MS) * FINE_PER_HOUR : 0;
+  if (!fine) return exit(id, 0);
+  show('warn', 'Overstayed: collect fine',
+    info + `Extra time: ${Math.ceil(over / 60000)} min<div class="fine">₹${fine}</div>`,
+    'Fine collected, allow exit', () => exit(id, fine));
+  const later = document.createElement('button');
+  later.textContent = 'Not paid, keep vehicle inside'; later.onclick = ready;
+  $('result').append(later);
+}
+function exit(id, fine) {
+  const gate = load('sp_gate', {}), rec = gate[id];
+  if (!rec || rec.out) return ready();
+  Object.assign(rec, { out: Date.now(), fine, by: staff });
+  save('sp_gate', gate); lists();
+  show('ok', 'Exit allowed', `<b>${rec.vehicle}</b><br>${fine ? 'Fine paid: ₹' + fine : 'No fine'}`);
+}
+function lists() {
+  const all = Object.values(load('sp_gate', {}));
+  const inside = all.filter(r => !r.out);
+  $('count').textContent = inside.length;
+  $('inside').innerHTML = inside.map(r => `<li><b>${esc(r.vehicle)}</b> · leave by ${time(r.in + r.hours * HOUR_MS)}</li>`).join('') || '<li class="muted">None</li>';
+  $('recent').innerHTML = all.sort((a, b) => (b.out || b.in) - (a.out || a.in)).slice(0, 8)
+    .map(r => `<li><b>${esc(r.vehicle)}</b> · ${r.out ? 'OUT ' + time(r.out) + (r.fine ? ' · fine ₹' + r.fine : '') : 'IN ' + time(r.in)}</li>`).join('') || '<li class="muted">No scans yet</li>';
+}
+showDesk();
+</script>
+</body>
+</html>
